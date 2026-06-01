@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pratik — Assistente burocratico italiano</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f0; min-height: 100vh; padding: 2rem 1rem; color: #1a1a1a; }
+  .app { max-width: 720px; margin: 0 auto; }
+  .header { display: flex; align-items: center; gap: 12px; margin-bottom: 0.5rem; }
+  .logo-icon { width: 44px; height: 44px; background: #1D9E75; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; font-size: 22px; font-weight: 700; }
+  .logo-text { font-size: 26px; font-weight: 600; color: #1a1a1a; }
+  .tagline { font-size: 15px; color: #666; margin-bottom: 1.75rem; }
+  .input-row { display: flex; gap: 8px; margin-bottom: 10px; }
+  .main-input { flex: 1; padding: 12px 16px; border: 1px solid #ddd; border-radius: 10px; font-size: 15px; background: white; color: #1a1a1a; font-family: inherit; }
+  .main-input:focus { outline: none; border-color: #1D9E75; }
+  .send-btn { padding: 12px 20px; background: #1D9E75; color: white; border: none; border-radius: 10px; font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+  .send-btn:hover { background: #0F6E56; }
+  .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 1.75rem; }
+  .chip { padding: 6px 14px; border: 1px solid #ddd; border-radius: 20px; font-size: 13px; color: #555; cursor: pointer; background: white; font-family: inherit; }
+  .chip:hover { border-color: #1D9E75; color: #1D9E75; background: #f0faf6; }
+  .result { background: white; border: 1px solid #e5e5e5; border-radius: 14px; padding: 1.5rem; }
+  .result-header { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid #f0f0f0; }
+  .result-title { font-size: 16px; font-weight: 600; flex: 1; }
+  .badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; background: #e1f5ee; color: #0F6E56; font-weight: 500; }
+  .result-body { font-size: 14px; line-height: 1.75; }
+  .result-body h3 { font-size: 14px; font-weight: 600; margin: 1rem 0 0.4rem; }
+  .result-body ul { padding-left: 1.4rem; }
+  .result-body li { margin-bottom: 5px; }
+  .result-body p { margin-bottom: 0.6rem; }
+  .trap { background: #fef9ec; border-radius: 8px; padding: 0.75rem 1rem; margin-top: 1rem; font-size: 13px; color: #7a4f00; border-left: 3px solid #f0a500; }
+  .loading { text-align: center; padding: 2.5rem; color: #888; font-size: 14px; }
+  .spinner { width: 28px; height: 28px; border: 2.5px solid #e5e5e5; border-top-color: #1D9E75; border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 0.75rem; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .follow-up { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid #f0f0f0; display: flex; gap: 8px; }
+  .follow-input { flex: 1; padding: 9px 13px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px; background: #fafafa; color: #1a1a1a; font-family: inherit; }
+  .follow-input:focus { outline: none; border-color: #1D9E75; background: white; }
+  .follow-btn { padding: 9px 16px; background: transparent; border: 1px solid #ddd; border-radius: 8px; font-size: 13px; color: #555; cursor: pointer; font-family: inherit; }
+  .follow-history { margin-top: 1rem; }
+  .history-msg { padding: 0.75rem 1rem; border-radius: 10px; margin-bottom: 8px; font-size: 14px; line-height: 1.65; }
+  .history-user { background: #e1f5ee; color: #085041; text-align: right; }
+  .history-ai { background: #f8f8f6; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="logo-icon">P</div>
+    <span class="logo-text">Pratik</span>
+  </div>
+  <p class="tagline">Descrivi qualsiasi pratica burocratica — ti guido passo per passo.</p>
+
+  <div class="input-row">
+    <input class="main-input" id="mainInput" type="text" placeholder="Es: devo fare l'ISEE, rinnovare il passaporto..." />
+    <button class="send-btn" id="sendBtn" onclick="handleSend()">✨ Chiedi</button>
+  </div>
+
+  <div class="chips">
+    <button class="chip" onclick="fill('Devo fare il modello ISEE')">ISEE</button>
+    <button class="chip" onclick="fill('Voglio aprire una partita IVA')">Partita IVA</button>
+    <button class="chip" onclick="fill('Devo rinnovare il passaporto')">Passaporto</button>
+    <button class="chip" onclick="fill('Devo fare la residenza in un nuovo comune')">Cambio residenza</button>
+    <button class="chip" onclick="fill('Voglio fare la carta di identità elettronica')">Carta identità</button>
+    <button class="chip" onclick="fill('Devo registrare un contratto di affitto')">Contratto affitto</button>
+    <button class="chip" onclick="fill('Devo fare il 730')">730</button>
+  </div>
+
+  <div id="resultArea"></div>
+</div>
+
+<script>
+let conversationHistory = [];
+let currentPratica = '';
+
+function fill(text) {
+  document.getElementById('mainInput').value = text;
+  document.getElementById('mainInput').focus();
+}
+
+async function handleSend() {
+  const input = document.getElementById('mainInput');
+  const val = input.value.trim();
+  if (!val) return;
+  currentPratica = val;
+  conversationHistory = [];
+  input.value = '';
+  document.getElementById('resultArea').innerHTML = `<div class="loading"><div class="spinner"></div>Analizzando la pratica...</div>`;
+  document.getElementById('sendBtn').disabled = true;
+  await callAPI(val, true);
+  document.getElementById('sendBtn').disabled = false;
+}
+
+async function handleFollowUp() {
+  const fi = document.getElementById('followInput');
+  const val = fi.value.trim();
+  if (!val) return;
+  fi.value = '';
+  const ra = document.getElementById('resultArea');
+  let hist = ra.querySelector('.follow-history');
+  if (!hist) {
+    hist = document.createElement('div');
+    hist.className = 'follow-history';
+    ra.querySelector('.result').appendChild(hist);
+  }
+  hist.innerHTML += `<div class="history-msg history-user">${escapeHtml(val)}</div>`;
+  const aiDiv = document.createElement('div');
+  aiDiv.className = 'history-msg history-ai';
+  aiDiv.innerHTML = `<div class="spinner" style="margin:0;width:18px;height:18px;border-width:2px;display:inline-block;vertical-align:middle"></div>`;
+  hist.appendChild(aiDiv);
+  await callAPI(val, false, aiDiv);
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+async function callAPI(userMsg, isNew, targetDiv) {
+  conversationHistory.push({
+    role: 'user',
+    content: isNew ? `Pratica burocratica da spiegare: ${userMsg}` : userMsg
+  });
+
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: conversationHistory })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+    const reply = data.reply;
+    conversationHistory.push({ role: 'assistant', content: reply });
+
+    if (isNew) {
+      document.getElementById('resultArea').innerHTML = `
+        <div class="result">
+          <div class="result-header">
+            <span style="font-size:20px">📄</span>
+            <span class="result-title">${escapeHtml(currentPratica)}</span>
+            <span class="badge">Guida completa</span>
+          </div>
+          <div class="result-body">${reply}</div>
+          <div class="follow-up">
+            <input class="follow-input" id="followInput" type="text"
+              placeholder="Hai dubbi? Chiedi qui..."
+              onkeydown="if(event.key==='Enter')handleFollowUp()" />
+            <button class="follow-btn" onclick="handleFollowUp()">Invia</button>
+          </div>
+        </div>`;
+    } else if (targetDiv) {
+      targetDiv.innerHTML = reply;
+    }
+  } catch(e) {
+    const msg = `Errore: ${e.message}`;
+    if (isNew) document.getElementById('resultArea').innerHTML = `<div c
